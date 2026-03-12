@@ -1,0 +1,38 @@
+<% content_for :title, "Show" %>
+
+<div class="flex flex-col w-full">
+  <div class="flex gap-2 mb-4">
+    <%= link_to "Всі рецепти", receipts_path, class: "text-xl text-gray-900 hover:underline" %>
+    <%= link_to "> #{@receipt.title}", @receipt, class: "text-xl text-gray-900 hover:underline" %>
+  </div>
+<h1 class="font-bold text-4xl"><%= @receipt.title %></h1>
+
+<div class="max-w-md w-full"> 
+  <% if @receipt.banner_image.attached? %>
+    <%= image_tag @receipt.banner_image, class: "w-full h-96 object-cover" %>
+
+    <div class="grid grid-cols-3 gap-4 mt-4 justify-start">
+      <% @receipt.images.each do |image| %>
+        <%= image_tag image, class: "w-full h-32 object-cover" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+
+  <div class="my-8 flex flex-col gap-4">
+    <div> <%= @receipt.description %> </div>
+    <span> Теги: <%= @receipt.tags %> </span>
+  </div>
+
+<div class="flex items-center gap-4 mt-8">
+<%= link_to "Повернутися до головної сторінки", receipts_path, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <% if user_signed_in? %>
+    <%= link_to "Редагувати рецепт", edit_receipt_path(@receipt), class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+    <%= button_to "Видалити рецепт", @receipt, method: :delete, class: "rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium" %>
+  <% end %>
+  
+</div>
+
+
+</div>
