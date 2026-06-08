@@ -1,8 +1,7 @@
 <%= form_with(model: receipt, class: "contents") do |form| %>
   <% if receipt.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
-      <h2><%= pluralize(receipt.errors.count, "error") %> prohibited this receipt from being saved:</h2>
-
+	<h2>Помилок знайдено (<%= receipt.errors.count %>). Не вдалося зберегти рецепт:</h2>
       <ul class="list-disc ml-6">
         <% receipt.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -11,37 +10,54 @@
     </div>
   <% end %>
 
-  <div class="my-5">
+<div class="my-5">
     <%= form.label :title, "Назва рецепта" %>
-    <%= form.text_field :title, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": receipt.errors[:title].none?, "border-red-400 focus:outline-red-600": receipt.errors[:title].any?}] %>
+    <%= form.text_field :title,
+        required: true,
+        class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
+                receipt.errors[:title].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :category_id, "Категорія" %>
+    <%= form.select :category_id,
+        options_for_select([["— без категорії —", ""]] + @categories.map { |c| [c.name, c.id] }, receipt.category_id),
+        {},
+        class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
+                receipt.errors[:category_id].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
   </div>
 
   <div class="my-5">
     <%= form.label :description, "Опис" %>
-    <%= form.rich_textarea :description, class: ["block shadow-sm rounded-md border outline-hidden px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": receipt.errors[:description].none?, "border-red-400 focus:outline-red-600": receipt.errors[:description].any?}] %>
+    <%= form.rich_textarea :description,
+        required: true,
+        class: ["block shadow-sm rounded-md border outline-hidden px-3 py-2 mt-2 w-full",
+                receipt.errors[:description].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
   </div>
-
-  <div class="my-5">
-    <%= form.label :images, "Фото" %>
-    <%= form.file_field :images, multiple: true, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": receipt.errors[:images].none?, "border-red-400 focus:outline-red-600": receipt.errors[:images].any?}] %>
-  </div>
-
-<div class="my-5">
-  <%= form.label :banner_image, "Фото-банер" %>
-  <%= form.file_field :banner_image,
-    class: [
-      "block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
-      receipt.errors[:banner_image].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"
-    ] %>
-</div>
-
 
   <div class="my-5">
     <%= form.label :tags, "Теги" %>
-    <%= form.textarea :tags, rows: 4, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": receipt.errors[:tags].none?, "border-red-400 focus:outline-red-600": receipt.errors[:tags].any?}] %>
+    <%= form.textarea :tags, rows: 3,
+        class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
+                receipt.errors[:tags].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :banner_image, "Фото-банер" %>
+    <%= form.file_field :banner_image,
+        class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
+                receipt.errors[:banner_image].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :images, "Додаткові фото" %>
+    <%= form.file_field :images, multiple: true,
+        class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full",
+                receipt.errors[:images].any? ? "border-red-400 focus:outline-red-600" : "border-gray-400 focus:outline-blue-600"] %>
   </div>
 
   <div class="inline">
-    <%= form.submit "Створити рецепт", class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+    <%= form.submit receipt.persisted? ? "Зберегти зміни" : "Створити рецепт",
+        class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
   </div>
 <% end %>

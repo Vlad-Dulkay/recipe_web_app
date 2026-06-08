@@ -1,19 +1,50 @@
-<% content_for :title, "Receipts" %>
+<% content_for :title, "Рецепти" %>
 
 <div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <%# Search and filter bar %>
+  <%= form_with url: receipts_path, method: :get, local: true, class: "flex flex-wrap gap-3 mb-6 items-end" do |f| %>
+    <div class="flex-1 min-w-48">
+      <%= f.label :search, "Пошук", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :search, value: params[:search], placeholder: "Назва рецепту…",
+          class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-blue-600" %>
+    </div>
+
+    <div class="min-w-40">
+      <%= f.label :category_id, "Категорія", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :category_id,
+          options_for_select([["Усі категорії", ""]] + @categories.map { |c| [c.name, c.id] }, params[:category_id]),
+          {},
+          class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-blue-600" %>
+    </div>
+
+    <div class="min-w-40">
+      <%= f.label :sort, "Сортування", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :sort,
+          options_for_select([
+            ["За рейтингом", "rating"],
+            ["А–Я", "az"],
+            ["Я–А", "za"],
+            ["Новіші", "newest"]
+          ], params[:sort] || "rating"),
+          {},
+          class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-blue-600" %>
+    </div>
+
+    <% if params[:search].present? || params[:category_id].present? || (params[:sort].present? && params[:sort] != "rating") %>
+      <%= link_to "Скинути", receipts_path, class: "rounded-md px-4 py-2 bg-gray-200 hover:bg-gray-100 text-sm" %>
+    <% end %>
+    <%= f.submit "Застосувати", class: "rounded-md px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   <% end %>
 
-  <div class="flex justify-between items-center">
+  <div class="flex justify-between items-center mb-4" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
     <h1 class="font-bold text-4xl">Рецепти</h1>
-   <% if user_signed_in? %>
-      <%= link_to "Створити рецепт", new_receipt_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-    <% end %>
-
   </div>
 
-  <div id="receipts" class="min-w-full grid grid-cols-4 gap-4 mt-8">
-    <%= render @receipts %>
-  </div>
+  <% if @receipts.empty? %>
+    <p class="text-gray-500 mt-8 text-center">Рецепти не знайдено.</p>
+  <% else %>
+    <div class="grid grid-cols-3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px;">
+      <%= render @receipts %>
+    </div>
+  <% end %>
 </div>

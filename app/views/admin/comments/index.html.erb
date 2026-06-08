@@ -1,0 +1,37 @@
+<% content_for :title, "Коментарі — Адмін" %>
+
+<div class="w-full">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="font-bold text-2xl">Модерація коментарів</h1>
+    <%= link_to "← Адмін-панель", admin_root_path, class: "text-sm text-gray-600 hover:underline" %>
+  </div>
+
+  <table class="w-full text-sm text-left border-collapse">
+    <thead class="bg-gray-100">
+      <tr>
+        <th class="px-4 py-2 border border-gray-200">Коментар</th>
+        <th class="px-4 py-2 border border-gray-200">Автор</th>
+        <th class="px-4 py-2 border border-gray-200">Рецепт</th>
+        <th class="px-4 py-2 border border-gray-200">Дата</th>
+        <th class="px-4 py-2 border border-gray-200">Дія</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @comments.each do |comment| %>
+        <tr class="bg-white hover:bg-gray-50 text-center align-middle">
+          <td class="px-4 py-2 border border-gray-200 max-w-xs truncate"><%= comment.body %></td>
+          <td class="px-4 py-2 border border-gray-200"><%= comment.user.username %></td>
+          <td class="px-4 py-2 border border-gray-200">
+            <%= link_to comment.receipt.title, comment.receipt, class: "text-blue-600 hover:underline" %>
+          </td>
+          <td class="px-4 py-2 border border-gray-200"><%= comment.created_at.strftime("%d.%m.%Y %H:%M") %></td>
+          <td class="px-4 py-2 border border-gray-200">
+            <%= button_to "Видалити", admin_comment_path(comment), method: :delete,
+                class: "mx-auto block px-4 py-2 rounded-md bg-red-600 text-white font-medium",
+                data: { turbo_confirm: "Видалити коментар?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

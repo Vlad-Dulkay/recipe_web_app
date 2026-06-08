@@ -1,0 +1,37 @@
+<% content_for :title, "Збережені рецепти" %>
+
+<div class="w-full">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="font-bold text-3xl">Мій кабінет</h1>
+    <div class="flex gap-3">
+      <%= link_to "Мої рецепти", dashboard_path,
+          class: "px-4 py-2 rounded-md bg-gray-100 text-sm font-medium hover:bg-gray-200" %>
+      <%= link_to "Збережені", saved_dashboard_path,
+          class: "px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-500" %>
+      <%= link_to "Налаштування", settings_dashboard_path,
+          class: "px-4 py-2 rounded-md bg-gray-100 text-sm font-medium hover:bg-gray-200" %>
+    </div>
+  </div>
+
+  <h2 class="font-semibold text-xl mb-4">Збережені рецепти (<%= @saved_receipts.count %>)</h2>
+
+  <% if @saved_receipts.empty? %>
+  <p class="text-gray-500">Ви ще не зберегли жодного рецепту.</p>
+<% else %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% @saved_receipts.each do |saved| %>
+      <% receipt = saved.receipt %>
+      <div class="bg-gray-50 rounded-lg p-4 flex flex-col gap-2 shadow-sm">
+        <p class="font-semibold text-gray-900"><%= receipt.title %></p>
+        <p class="text-xs text-gray-500">Автор: <%= receipt.user&.username || "невідомо" %></p>
+        <div class="flex gap-2 mt-auto">
+          <%= link_to "Переглянути", receipt, class: "text-sm text-blue-600 hover:underline" %>
+          <%= button_to "Видалити з колекції", saved_receipt_path(id: receipt.id), method: :delete,
+              class: "text-sm text-red-500 hover:underline cursor-pointer",
+              data: { turbo_confirm: "Видалити з колекції?" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+</div>

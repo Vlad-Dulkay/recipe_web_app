@@ -1,0 +1,40 @@
+<% content_for :title, "Користувачі — Адмін" %>
+
+<div class="w-full">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="font-bold text-2xl">Управління користувачами</h1>
+    <%= link_to "← Адмін-панель", admin_root_path, class: "text-sm text-gray-600 hover:underline" %>
+  </div>
+
+  <table class="w-full text-sm text-left border-collapse">
+    <thead class="bg-gray-100">
+      <tr>
+        <th class="px-4 py-2 border border-gray-200">Ім'я користувача</th>
+        <th class="px-4 py-2 border border-gray-200">Email</th>
+        <th class="px-4 py-2 border border-gray-200">Рецептів</th>
+        <th class="px-4 py-2 border border-gray-200">Статус</th>
+        <th class="px-4 py-2 border border-gray-200">Дія</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="<%= user.blocked? ? 'bg-red-50' : 'bg-white' %> hover:bg-gray-50 text-center align-middle">
+          <td class="px-4 py-2 border border-gray-200 font-medium"><%= user.username %></td>
+          <td class="px-4 py-2 border border-gray-200"><%= user.email %></td>
+          <td class="px-4 py-2 border border-gray-200"><%= user.receipts.count %></td>
+          <td class="px-4 py-2 border border-gray-200">
+            <span class="px-2 py-1 rounded text-xs font-medium <%= user.blocked? ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700' %>">
+              <%= user.blocked? ? "Заблокований" : "Активний" %>
+            </span>
+          </td>
+          <td class="px-4 py-2 border border-gray-200">
+            <%= button_to user.blocked? ? "Розблокувати" : "Заблокувати",
+                admin_user_path(user), method: :patch,
+                class: "px-3 py-1 rounded #{user.blocked? ? 'bg-blue-600 text-white' : 'bg-red-600 text-white'}",
+                data: { turbo_confirm: user.blocked? ? "Розблокувати #{user.username}?" : "Заблокувати #{user.username}?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
